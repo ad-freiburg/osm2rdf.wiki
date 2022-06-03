@@ -18,13 +18,13 @@ Optionally, `osm2rdf` can be made to output "statistic triples" for each way-in-
 | :------------------- | ------| ----- | ----------- | ------------- |---------------- |
 | *freiburg-regbez*    |  1.9M |  2.5M |         1.4 |          14µs |          0.6min |
 | *baden-wuerttemberg* |  8.0M |   11M |         1.4 |          23µs |          4.3min |
-| *germany*            |   59M |  TODO |        TODO |          TODO |            TODO |
+| *germany*            |   59M |   83M |         1.4 |         130µs |          180min |
 
 1. The number of these triples correlates well with the number reported in the `osm2rdf` log. Here is a query (on a test instance, which might not be up permanently) that produces one line for each way-in-area comparison: https://qlever.cs.uni-freiburg.de/osm-test/fvl8Ce . On baden-wuerttemberg, there are 11M such comparisons, so only 1.4 comparisons per way on average. On freiburg-regbez, there are 2.5M such comparisons, so 1.3 comparisons per way on average..
 
 2. On baden-wuerttemberg, the total sum of these times is only around 4min: https://qlever.cs.uni-freiburg.de/osm-test/l0jtbT . So the average time per comparison is 20µs. On freiburg-regbez, the total time is 0.5min, which gives an average of 14µsec per comparison.
 
-3. Most of the total comparison time is spent on the *cheaper* comparisons: https://qlever.cs.uni-freiburg.de/osm-test/B9zLmH (histogram with "usec div 10" bins) and https://qlever.cs.uni-freiburg.de/osm-test/3gXoQh (histogram with "usec" bins). On the average, these "cheap" comparison compare ways with few nodes to areas with a medium number of nodes.
+3. Most of the total comparison time is spent on the *cheaper* comparisons: https://qlever.cs.uni-freiburg.de/osm-test/B9zLmH (histogram with "usec" bins) and https://qlever.cs.uni-freiburg.de/osm-test/3gXoQh (histogram with "usec div 10" bins). On the average, these "cheap" comparison compare ways with few nodes to areas with a medium number of nodes.
 
 4. Most of the total comparison time is spent on comparisons of ways that are only compared against very few areas: https://qlever.cs.uni-freiburg.de/osm-test/MCTHl8 . Note that this is what we would hope for with our DAG approach: we check each way against one or two "minimal areas" (which don't include smaller areas) and if it's contained in one of them, then we know that it's also contained in all areas containing that area.
 
