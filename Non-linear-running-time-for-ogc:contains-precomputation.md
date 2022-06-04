@@ -31,9 +31,9 @@ Optionally, `osm2rdf` can be made to output "statistic triples" for each way-in-
 
 ## Numbers that behave as expected
 
-1. The number of way-in-area comparisons according to the statistic triples (column "#comp" in the table above) correlates well with the respective number reported in the `osm2rdf` log. For `freiburg-regbez`, the two numbers are identical, for `baden-wuerttemberg`, there is a slight deviation. Note that this number comprises all comparisons between a way *w* and an area *a* such that (1) the bounding boxes of *w* and *a* overlap (and hence the pair is contained in the result of the R-tree query for areas potentially overlapping with *w*), and (2) there is no area *a'* that is contained in *a* (according to our contains-area DAG) and for which we already know that *w* is contained *a'* (and hence also in *a*).
+The number of way-in-area comparisons according to the statistic triples (column "#comp" in the table above) correlates well with the respective number reported in the `osm2rdf` log. For `freiburg-regbez`, the two numbers are identical, for `baden-wuerttemberg`, there is a slight deviation. Note that this number comprises all comparisons between a way *w* and an area *a* such that (1) the bounding boxes of *w* and *a* overlap (and hence the pair is contained in the result of the R-tree query for areas potentially overlapping with *w*), and (2) there is no area *a'* that is contained in *a* (according to our contains-area DAG) and for which we already know that *w* is contained *a'* (and hence also in *a*).
 
-2. One way is compared to around 1.4 areas on average, independent of the size of the data. In particular, most ways are compared to a single area. That shows that our approach works as intended. Also, most of the total comparison time is spent on comparisons of ways that are only compared against very few areas (see Query 3).
+One way is compared to around 1.4 areas on average, independent of the size of the data. In particular, most ways are compared to a single area. That shows that our approach works as intended. Also, most of the total comparison time is spent on comparisons of ways that are only compared against very few areas (see Query 3).
 
 ## Numbers that contribute to the non-linear growth of the time for the way-in-area comparisons
 
@@ -44,7 +44,7 @@ Optionally, `osm2rdf` can be made to output "statistic triples" for each way-in-
 |    155,244 |  64,150 |         1 |      18min | [Deutschland](https://www.openstreetmap.org/relation/51477) |
 |          4 | 204,808 |       187 |      13min |      many |
 
-3. The table above shows the four biggest contributors (when grouping by area size, measured in number of nodes) to the total time for the way-in-area comparisons. The three biggest contributors are single areas: these three use almost 60% of the total time. Only the fourth contributor is "normal" (many comparisons to a variety of small areas, with a moderate contribution to the total running time). See Query 6 above. After row 4 (not shown above, execute the query), there are many more single-area contributors, amounting for around a minute of the total time. These are larger regions like states (Bayern, Nordrhein-Westfalen) or others (Naturpark Bergisches Land, Umweltzone Ruhrgebiet).
+The table above shows the four biggest contributors (when grouping by area size, measured in number of nodes) to the total time for the way-in-area comparisons. The three biggest contributors are single areas: these three use almost 60% of the total time. Only the fourth contributor is "normal" (many comparisons to a variety of small areas, with a moderate contribution to the total running time). See Query 6 above. After row 4 (not shown above, execute the query), there are many more single-area contributors, amounting for around a minute of the total time. These are larger regions like states (Bayern, Nordrhein-Westfalen) or others (Naturpark Bergisches Land, Umweltzone Ruhrgebiet).
 
 ## Open questions from this analysis
 
