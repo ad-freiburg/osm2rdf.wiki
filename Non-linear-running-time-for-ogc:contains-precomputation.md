@@ -12,7 +12,7 @@ PBF files downloaded from https://download.geofabrik.de . The data for baden-wue
 
 # Where does the time go?
 
-Optionally, `osm2rdf` can be made to output "statistic triples" for each way-in-area comparison done during the `ogc:contains` precomputation, which can then be queried conveniently using SPARQL.  Here are a number of observations from a quick analysis of these triples. At the bottom are two key questions that arise from this.
+Optionally, `osm2rdf` can be made to output "statistic triples" for each way-in-area comparison done during the `ogc:contains` precomputation, which can then be queried conveniently using SPARQL. An analysis of these numbers gives a very good picture of what is happening.
 
 | Dataset              | #ways | #comp | #comp / way | time per comp | total time comp |
 | :------------------- | ------| ----- | ----------- | ------------- |---------------- |
@@ -20,16 +20,34 @@ Optionally, `osm2rdf` can be made to output "statistic triples" for each way-in-
 | *baden-wuerttemberg* |  8.0M |   11M |         1.4 |          23µs |          4.3min |
 | *germany*            |   59M |   83M |         1.4 |         130µs |          180min |
 
-1. The number of these triples correlates well with the number reported in the `osm2rdf` log. Here is a query (on a test instance, which might not be up permanently) that produces one line for each way-in-area comparison: https://qlever.cs.uni-freiburg.de/osm-test/fvl8Ce . On baden-wuerttemberg, there are 11M such comparisons, so only 1.4 comparisons per way on average. On freiburg-regbez, there are 2.5M such comparisons, so 1.3 comparisons per way on average..
+## Queries
 
-2. On baden-wuerttemberg, the total sum of these times is only around 4min: https://qlever.cs.uni-freiburg.de/osm-test/l0jtbT . So the average time per comparison is 20µs. On freiburg-regbez, the total time is 0.5min, which gives an average of 14µsec per comparison.
+ 1. [Statistics #comp, time per comp, total time comp for the table above](https://qlever.cs.uni-freiburg.de/osm-test/l0jtbT)
+ 2. [All way-in-area comparisons, one line per comparison](https://qlever.cs.uni-freiburg.de/osm-test/fvl8Ce)
+ 3. [All way-in-area comparisons, grouped by number of areas compared to for a way](https://qlever.cs.uni-freiburg.de/osm-test/MCTHl8)
+ 4. [All way-in-area comparisons, grouped by comparison time in usecs](https://qlever.cs.uni-freiburg.de/osm-test/B9zLmH)
+ 5. [All way-in-area comparisons, grouped by comparison time in usecs, rounded down to multiple of 10](https://qlever.cs.uni-freiburg.de/osm-test/3gXoQh)
+ 6. [All way-in-area comparisons, grouped by area size (highest total time contributors first)](https://qlever.cs.uni-freiburg.de/osm-test/rOiaRW)
 
-3. Most of the total comparison time is spent on the *cheaper* comparisons: https://qlever.cs.uni-freiburg.de/osm-test/B9zLmH (histogram with "usec" bins) and https://qlever.cs.uni-freiburg.de/osm-test/3gXoQh (histogram with "usec div 10" bins). On the average, these "cheap" comparison compare ways with few nodes to areas with a medium number of nodes.
+## Numbers that behave as expected
 
-4. Most of the total comparison time is spent on comparisons of ways that are only compared against very few areas: https://qlever.cs.uni-freiburg.de/osm-test/MCTHl8 . Note that this is what we would hope for with our DAG approach: we check each way against one or two "minimal areas" (which don't include smaller areas) and if it's contained in one of them, then we know that it's also contained in all areas containing that area.
+1. The number of way-in-area comparisons according to the statistic triples (column "#comp" in the table above) correlates well with the respective number reported in the `osm2rdf` log. For `freiburg-regbez`, the two numbers are identical, for `baden-wuerttemberg`, there is a slight deviation. Note that this number comprises all comparisons between a way *w* and an area *a* such that (1) the bounding boxes of *w* and *a* overlap (and hence the pair is contained in the result of the R-tree query for areas potentially overlapping with *w*), and (2) there is no area *a'* that is contained in *a* (according to our contains-area DAG) and for which we already know that *w* is contained *a'* (and hence also in *a*).
 
-# Key questions that arise from this analysis
+2. One way is compared to around 1.4 areas on average, independent of the size of the data. In particular, most ways are compared to a single area. That shows that our approach works as intended. Also, most of the total comparison time is spent on comparisons of ways that are only compared against very few areas (see Query 3).
 
-***Key question 1:*** For baden-wuerttemberg, it seems that of the 14 minutes spent on the ways-in-areas phase, only 4 minutes are spent on actual comparison (according to the statistics triples). Where are the remaining 10 minutes spent?
+## Numbers that contribute to the non-linear growth of the time for the way-in-area comparisons
 
-***Key question 2:*** The average query time for baden-wuerttemberg is 65% higher than for freiburg-regbez (23µs vs. 14µs). Does this trend continue for germany, and if yes why?
+|  area size |  #areas | #distinct | total time |      area |
+| :--------- | ------- | --------- | ---------- | --------- |
+|     81,447 | 440,664 |         1 |      59min | [Jutland Peninsula](https://www.openstreetmap.org/relation/11734020) |
+|     48,864 | 322,828 |         1 |      25min | [Vorpommern](https://www.openstreetmap.org/relation/7650564) |
+|    155,244 |  64,150 |         1 |      18min | [Deutschland](https://www.openstreetmap.org/relation/51477) |
+|          4 | 204,808 |       187 |      13min |      many |
+
+3. The table above shows the four biggest contributors (when grouping by area size, measured in number of nodes) to the total time for the way-in-area comparisons. The three biggest contributors are single areas: these three use almost 60% of the total time. Only the fourth contributor is "normal" (many comparisons to a variety of small areas, with a moderate contribution to the total running time). See Query 6 above. After row 4 (not shown above, execute the query), there are many more single-area contributors, amounting for around a minute of the total time. These are larger regions like states (Bayern, Nordrhein-Westfalen) or others (Naturpark Bergisches Land, Umweltzone Ruhrgebiet).
+
+## Open questions from this analysis
+
+*Question 1:* For baden-wuerttemberg, according to the statistic triples, only 4 minutes are spent on way-in-area comparisons, but the total time for this phase as reported by osm2rdf is 14 minutes. Where are the remaining 10 minutes spent?
+
+*Question 2:* For each way-in-area comparison, there are currently two area ids `osmway:<id>` and `osmrel:<id>` because I did not know how to find out (at the point in the code, where the statistic triples are output) whether the area came from a way or from a relation. Is this information available at that point?
