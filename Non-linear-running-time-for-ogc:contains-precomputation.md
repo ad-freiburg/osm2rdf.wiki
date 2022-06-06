@@ -37,11 +37,11 @@ One way is compared to around 1.4 areas on average, independent of the size of t
 
 ## Numbers that contribute to the non-linear growth of the time for the way-in-area comparisons
 
-|  area size |  #areas | #distinct | total time |      area |
-| :--------- | ------- | --------- | ---------- | --------- |
-|     81,447 | 440,664 |         1 |      59min | [Jutland Peninsula](https://www.openstreetmap.org/relation/11734020) |
-|     48,864 | 322,828 |         1 |      25min | [Vorpommern](https://www.openstreetmap.org/relation/7650564) |
-|    155,244 |  64,150 |         1 |      18min | [Deutschland](https://www.openstreetmap.org/relation/51477) |
+|  area size |  #areas | #distinct | total time |      area | all ways in area |
+| :--------- | ------- | --------- | ---------- | --------- | ---------------- |
+|     81,447 | 440,664 |         1 |      59min | [Jutland Peninsula](https://www.openstreetmap.org/relation/11734020) | [QLever query](https://qlever.cs.uni-freiburg.de/osm-test/lvbMJN) |
+|     48,864 | 322,828 |         1 |      25min | [Vorpommern](https://www.openstreetmap.org/relation/7650564) | [QLever query](https://qlever.cs.uni-freiburg.de/osm-test/j1XxJU) |
+|    155,244 |  64,150 |         1 |      18min | [Deutschland](https://www.openstreetmap.org/relation/51477) | [QLever query](https://qlever.cs.uni-freiburg.de/osm-test/Ht21iw) |
 |          4 | 204,808 |       187 |      13min |      many |
 
 The table above shows the four biggest contributors (when grouping by area size, measured in number of nodes) to the total time for the way-in-area comparisons. The three biggest contributors are single areas: these three use almost 60% of the total time. Only the fourth contributor is "normal" (many comparisons to a variety of small areas, with a moderate contribution to the total running time). See Query 6 above. After row 4 (not shown above, execute the query), there are many more single-area contributors, amounting for around a minute of the total time. These are larger regions like states (Bayern, Nordrhein-Westfalen) or others (Naturpark Bergisches Land, Umweltzone Ruhrgebiet).
