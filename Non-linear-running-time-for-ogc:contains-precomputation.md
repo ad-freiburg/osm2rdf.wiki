@@ -51,3 +51,13 @@ The table above shows the four biggest contributors (when grouping by area size,
 *Question 1:* For baden-wuerttemberg, according to the statistic triples, only 4 minutes are spent on way-in-area comparisons, but the total time for this phase as reported by osm2rdf is 14 minutes. Where are the remaining 10 minutes spent?
 
 *Question 2:* For each way-in-area comparison, there are currently two area ids `osmway:<id>` and `osmrel:<id>` because I did not know how to find out (at the point in the code, where the statistic triples are output) whether the area came from a way or from a relation. Is this information available at that point?
+
+## New figures from Patrick
+
+Preprocessing time for "ways in areas" on `ob` (AMD Ryzen 7, 128 GB, 16 cores), with default settings (0.015 for `inner-outer-geoms`):
+
+| Dataset              | #ways | R-tree | intersect | contains | total time | time per core |
+| :------------------- | ------| ------ | --------- | -------- | ---------- | ------------- |
+| *freiburg-regbez*    |  1.9M |   2min |      3min |   0.7min |     7.1min |        0.4min |
+| *baden-wuerttemberg* |  8.0M |   4.6h |      1.9h |     0.2h |       7.1h |          0.4h |
+| *germany*            |   59M |  96.0h |     35.8h |     4.3h |       141h |          8.8h |
