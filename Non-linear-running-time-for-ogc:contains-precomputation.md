@@ -64,5 +64,4 @@ We seem to have two independent culprits for the non-linear running time:
 
 2. Our `osm2rdf:contains_area` DAG misses some critical edges, for example, "Baden-Wurttemberg" is not contained in "Germany" although it should be. We wrote a simple program to check whether `boost::geometry::covered_by` is correct. Interestingly, the function shows strange behavior on Patrick's machine (for example, BW is not covered by BW, which is obviously wrong), but it works fine on `amur`, where all the results above were produced (except the last table, which was produced on `ob`).
 
-take much too long and the total time for these
-
+The current hope is that if we manage to fix both of these problems, the precomputation time for "intersects" and "contains" will be (almost) linear.
