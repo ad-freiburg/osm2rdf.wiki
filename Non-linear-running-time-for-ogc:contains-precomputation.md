@@ -46,18 +46,23 @@ One way is compared to around 1.4 areas on average, independent of the size of t
 
 The table above shows the four biggest contributors (when grouping by area size, measured in number of nodes) to the total time for the way-in-area comparisons. The three biggest contributors are single areas: these three use almost 60% of the total time. Only the fourth contributor is "normal" (many comparisons to a variety of small areas, with a moderate contribution to the total running time). See Query 6 above. After row 4 (not shown above, execute the query), there are many more single-area contributors, amounting for around a minute of the total time. These are larger regions like states (Bayern, Nordrhein-Westfalen) or others (Naturpark Bergisches Land, Umweltzone Ruhrgebiet).
 
-## Open questions from this analysis
+## Relative contribution of: R-tree lookups, intersect, and contains check.
 
-*Question 1:* For baden-wuerttemberg, according to the statistic triples, only 4 minutes are spent on way-in-area comparisons, but the total time for this phase as reported by osm2rdf is 14 minutes. Where are the remaining 10 minutes spent?
-
-*Question 2:* For each way-in-area comparison, there are currently two area ids `osmway:<id>` and `osmrel:<id>` because I did not know how to find out (at the point in the code, where the statistic triples are output) whether the area came from a way or from a relation. Is this information available at that point?
-
-## New figures from Patrick
-
-Preprocessing time for "ways in areas" on `ob` (AMD Ryzen 7, 128 GB, 16 cores), with default settings (0.015 for `inner-outer-geoms`):
+Preprocessing time for "ways in areas" on `ob` (AMD Ryzen 7, 128 GB, 16 cores), with default settings (0.015 for `inner-outer-geoms`). The times are aggregated computing times (so 2 seconds each on 16 cores = 32 seconds aggregated time). The "time per core" in the last column is cimply the "total time" divided by the number of cores (which is 16).
 
 | Dataset              | #ways | R-tree | intersect | contains | total time | time per core |
 | :------------------- | ------| ------ | --------- | -------- | ---------- | ------------- |
 | *freiburg-regbez*    |  1.9M |   2min |      3min |   0.7min |     7.1min |        0.4min |
 | *baden-wuerttemberg* |  8.0M |   4.6h |      1.9h |     0.2h |       7.1h |          0.4h |
 | *germany*            |   59M |  96.0h |     35.8h |     4.3h |       141h |          8.8h |
+
+## Current status quo / bottom line
+
+We seem to have two independent culprits for the non-linear running time:
+
+1. The average time for an R-tree lookup for a way grows with the number of ways. It should be constant or grow only very slightly. So something is wrong here. Note that we currently use Boost's R-tree in its standard configuration and we don't store IDs of objects in the R-tree, but the objects in their entirety.
+
+2. Our `osm2rdf:contains_area` DAG misses some critical edges, for example, "Baden-Wurttemberg" is not contained in "Germany" although it should be. We wrote a simple program to check whether `boost::geometry::covered_by` is correct. Interestingly, the function shows strange behavior on Patrick's machine (for example, BW is not covered by BW, which is obviously wrong), but it works fine on `amur`, where all the results above were produced (except the last table, which was produced on `ob`).
+
+take much too long and the total time for these
+
